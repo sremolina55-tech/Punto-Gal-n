@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e8456e">
+<title>Lomarosa - Galan Punto de Venta</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --rosa:#e8456e;--rosa-dark:#c83058;--rosa-dim:rgba(232,69,110,0.12);
+  --cream:#fff5f8;--cream2:#fce8ee;
+  --border:#f0c0cc;--border2:#e0a0b0;
+  --text:#2a1018;--text2:#8a4858;--text3:#c090a0;
+  --green:#4a9e6a;--green-dim:rgba(74,158,106,0.12);
+  --amber:#c87820;--amber-dim:rgba(200,120,32,0.12);
+  --blue:#4878c8;--blue-dim:rgba(72,120,200,0.12);
+  --gray:#888;--gray-dim:rgba(136,136,136,0.1);
+  --red:#d44050;--red-dim:rgba(212,64,80,0.12);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;font-size:16px;}
+.login-overlay{display:flex;position:fixed;inset:0;background:var(--cream);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.login-box{background:#fff;border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 8px 40px rgba(232,69,110,0.12);}
+.login-logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;color:var(--rosa);text-align:center;letter-spacing:2px;margin-bottom:4px;}
+.login-sub{text-align:center;font-size:13px;color:var(--text3);margin-bottom:28px;}
+.login-label{font-size:13px;color:var(--text2);font-weight:500;display:block;margin-bottom:6px;}
+.login-input{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none;margin-bottom:14px;transition:border-color 0.2s;}
+.login-input:focus{border-color:var(--rosa);background:#fff;}
+.login-btn{width:100%;background:var(--rosa);color:#fff;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:4px;}
+.login-error{background:var(--red-dim);border:1px solid rgba(212,64,80,0.3);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none;}
+.login-error.show{display:block;}
+.header{background:var(--rosa);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;}
+.header-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:#fff;letter-spacing:2px;}
+.header-punto{font-size:11px;color:rgba(255,255,255,0.8);margin-top:2px;}
+.user-info{display:flex;align-items:center;gap:8px;}
+.user-chip{background:rgba(255,255,255,0.2);border-radius:20px;padding:4px 10px;font-size:12px;color:#fff;}
+.btn-salir{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;}
+.content{padding:20px 16px 48px;max-width:480px;margin:0 auto;}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(232,69,110,0.06);}
+.sec-title{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:14px;font-weight:600;}
+.label{display:block;font-size:13px;color:var(--text2);margin-bottom:8px;font-weight:500;}
+.input-wrap{position:relative;}
+.prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:700;color:var(--text3);pointer-events:none;letter-spacing:1px;}
+.input-num{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:14px 14px 14px 110px;color:var(--text);font-size:22px;font-family:inherit;outline:none;transition:border-color 0.2s;-webkit-appearance:none;font-weight:700;letter-spacing:2px;}
+.input-num:focus{border-color:var(--rosa);background:#fff;}
+.input-num::placeholder{color:var(--text3);font-size:16px;font-weight:400;letter-spacing:0;}
+
+/* AVISO VERIFICACION */
+.aviso-verificacion{background:var(--amber-dim);border:2px solid var(--amber);border-radius:14px;padding:18px;margin-top:12px;display:none;animation:fadeIn 0.2s ease;}
+.aviso-verificacion.show{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+.aviso-title{font-size:11px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.aviso-numero{font-family:'Playfair Display',serif;font-size:32px;font-weight:600;color:var(--text);text-align:center;padding:12px;background:rgba(200,120,32,0.1);border-radius:10px;margin-bottom:14px;letter-spacing:2px;}
+.aviso-pregunta{font-size:14px;color:var(--text2);text-align:center;margin-bottom:14px;}
+.aviso-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.aviso-btn-si{background:var(--green);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;}
+.aviso-btn-no{background:var(--cream);color:var(--text2);border:1.5px solid var(--border);border-radius:10px;padding:13px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;}
+
+/* PAGO */
+.pago-check-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
+.pago-check{background:var(--cream);border:2px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:all 0.15s;user-select:none;position:relative;}
+.pago-check:active{transform:scale(0.97);}
+.pago-check.activo.green{border-color:var(--green);background:var(--green-dim);}
+.pago-check.activo.blue{border-color:var(--blue);background:var(--blue-dim);}
+.pago-check.activo.gray{border-color:var(--gray);background:var(--gray-dim);}
+.check-mark{position:absolute;top:6px;right:8px;font-size:14px;display:none;}
+.pago-check.activo .check-mark{display:block;}
+.pago-check-icon{font-size:24px;margin-bottom:6px;}
+.pago-check-label{font-size:13px;font-weight:600;}
+.pago-detalle{margin-top:10px;display:none;animation:fadeIn 0.2s ease;}
+.pago-detalle.show{display:block;}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+.monto-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.monto-lbl{font-size:13px;color:var(--text2);width:110px;flex-shrink:0;}
+.monto-input{flex:1;background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:17px;font-weight:600;font-family:inherit;outline:none;-webkit-appearance:none;text-align:right;}
+.resumen-pago{background:var(--rosa-dim);border:1px solid rgba(232,69,110,0.2);border-radius:10px;padding:12px 14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;}
+.resumen-lbl{font-size:13px;color:var(--rosa);}
+.resumen-val{font-size:18px;font-weight:700;color:var(--rosa);}
+.foto-mini{background:var(--cream);border:2px dashed rgba(72,120,200,0.4);border-radius:12px;padding:16px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:all 0.2s;}
+.foto-mini.green-border{border-color:rgba(74,158,106,0.4);}
+.foto-mini.has-photo{padding:0;border-style:solid;border-color:var(--blue);}
+.foto-mini.green-border.has-photo{border-color:var(--green);}
+.foto-mini input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.foto-mini img{width:100%;max-height:140px;object-fit:cover;border-radius:10px;display:none;}
+.foto-mini.has-photo img{display:block;}
+.foto-mini.has-photo .fp{display:none;}
+.fp-icon{font-size:22px;margin-bottom:4px;}
+.fp-txt{font-size:13px;font-weight:500;}
+.fp-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.photo-zone{background:var(--cream);border:2px dashed rgba(232,69,110,0.35);border-radius:14px;padding:26px 20px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.photo-zone.has-photo{padding:0;border-style:solid;border-color:var(--rosa);}
+.photo-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.photo-zone img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:none;}
+.photo-zone.has-photo img{display:block;}
+.photo-zone.has-photo .pp{display:none;}
+.pp-icon{font-size:34px;margin-bottom:8px;}
+.pp-txt{font-size:15px;font-weight:600;color:var(--rosa);}
+.pp-sub{font-size:13px;color:var(--text3);margin-top:4px;}
+.nov-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.nov-opt{background:var(--cream);border:2px solid var(--border);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;transition:all 0.15s;user-select:none;}
+.nov-opt.sel-green{border-color:var(--green);background:var(--green-dim);}
+.nov-opt.sel-amber{border-color:var(--amber);background:var(--amber-dim);}
+.nov-icon{font-size:28px;margin-bottom:6px;}
+.nov-label{font-size:14px;font-weight:700;}
+.nov-texto{margin-top:14px;display:none;animation:fadeIn 0.2s ease;}
+.nov-texto.show{display:block;}
+.input-normal{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none;resize:none;line-height:1.5;}
+.btn-confirm{width:100%;background:var(--rosa);color:#fff;border:none;border-radius:14px;padding:18px;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;margin-top:4px;-webkit-appearance:none;}
+.btn-confirm:active{transform:scale(0.98);background:var(--rosa-dark);}
+.success-screen{display:none;text-align:center;padding:48px 20px;}
+.success-screen.show{display:block;}
+.s-icon{font-size:68px;margin-bottom:14px;}
+.s-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:600;color:var(--green);margin-bottom:8px;}
+.s-sub{font-size:14px;color:var(--text2);line-height:1.6;}
+.s-box{background:var(--green-dim);border:1px solid rgba(74,158,106,0.3);border-radius:14px;padding:18px;margin:20px 0;}
+.s-num{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;color:var(--green);}
+.btn-nueva{width:100%;background:#fff;border:2px solid var(--border);color:var(--text);border-radius:14px;padding:16px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:12px;-webkit-appearance:none;}
+.loading{display:none;position:fixed;inset:0;background:rgba(255,245,248,0.92);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.loading.show{display:flex;}
+.spinner{width:42px;height:42px;border:3px solid var(--border);border-top-color:var(--rosa);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-logo{font-family:'Playfair Display',serif;font-size:18px;color:var(--rosa);letter-spacing:2px;}
+.loading-txt{font-size:13px;color:var(--text3);}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:500;display:none;white-space:nowrap;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
+.toast.show{display:block;}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="spinner"></div><div class="loading-logo">LOMAROSA</div><div class="loading-txt" id="loading-txt">Procesando...</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div class="login-logo">Lomarosa</div>
+    <div class="login-sub">Punto de Venta Galan</div>
+    <div class="login-error" id="login-error">Usuario o contrasena incorrectos</div>
+    <label class="login-label">Usuario</label>
+    <input class="login-input" id="login-user" type="text" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="login-label">Contrasena</label>
+    <input class="login-input" id="login-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Ingresar</button>
+  </div>
+</div>
+
+<header class="header" id="main-header" style="display:none">
+  <div>
+    <div class="header-logo">Lomarosa</div>
+    <div class="header-punto">Punto de Venta Galan</div>
+  </div>
+  <div class="user-info">
+    <div class="user-chip" id="user-chip"></div>
+    <button class="btn-salir" onclick="logout()">Salir</button>
+  </div>
+</header>
+
+<div id="app-view" style="display:none">
+<div class="content">
+  <div id="form-view">
+
+    <div class="card">
+      <div class="sec-title">Numero de factura</div>
+      <div class="label">Ingresa solo los digitos finales</div>
+      <div class="input-wrap">
+        <span class="prefix">2303-</span>
+        <input class="input-num" id="f-num" type="text" inputmode="numeric" maxlength="7"
+          autocomplete="off" oninput="onNumInput(this)" placeholder="0000000">
+      </div>
+
+      <!-- AVISO VERIFICACION -->
+      <div class="aviso-verificacion" id="aviso-verif">
+        <div class="aviso-title">Verifica el numero de factura</div>
+        <div class="aviso-numero" id="aviso-numero">2303-0000000</div>
+        <div class="aviso-pregunta">El numero quedara registrado asi en el sistema. Confirmas que es correcto?</div>
+        <div class="aviso-btns">
+          <button class="aviso-btn-si" onclick="confirmarNumero()">Si, es correcto</button>
+          <button class="aviso-btn-no" onclick="corregirNumero()">No, corregir</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-resto" style="display:none">
+
+      <div class="card">
+        <div class="sec-title">Foto de la factura *</div>
+        <div class="photo-zone" id="photo-zone">
+          <input type="file" id="photo-file" accept="image/*" capture="environment" onchange="previewImg(this,'photo-preview','photo-zone')">
+          <div class="pp"><div class="pp-icon">&#128247;</div><div class="pp-txt">Tomar foto a la factura</div><div class="pp-sub">Obligatorio</div></div>
+          <img id="photo-preview">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">Metodo de pago (puede seleccionar varios)</div>
+        <div class="pago-check-grid">
+          <div class="pago-check green" id="pcheck-efectivo" onclick="togglePago('efectivo')">
+            <span class="check-mark">&#10003;</span>
+            <div class="pago-check-icon">&#128181;</div>
+            <div class="pago-check-label">Efectivo</div>
+          </div>
+          <div class="pago-check blue" id="pcheck-transferencia" onclick="togglePago('transferencia')">
+            <span class="check-mark">&#10003;</span>
+            <div class="pago-check-icon">&#128247;</div>
+            <div class="pago-check-label">Transferencia</div>
+          </div>
+          <div class="pago-check gray" id="pcheck-cartera" onclick="togglePago('cartera')">
+            <span class="check-mark">&#10003;</span>
+            <div class="pago-check-icon">&#128203;</div>
+            <div class="pago-check-label">Cartera</div>
+          </div>
+        </div>
+
+        <div class="pago-detalle" id="detalle-efectivo">
+          <div class="divider"></div>
+          <div class="monto-row">
+            <span class="monto-lbl">&#128181; Monto</span>
+            <input class="monto-input" id="monto-efectivo" type="text" inputmode="decimal" placeholder="0" oninput="calcResumen()">
+          </div>
+          <div class="label" style="margin-bottom:8px">Foto del efectivo <span style="color:var(--red)">*</span></div>
+          <div class="foto-mini green-border" id="foto-ef-zone">
+            <input type="file" id="foto-ef-file" accept="image/*" capture="environment" onchange="previewImg(this,'foto-ef-preview','foto-ef-zone')">
+            <div class="fp"><div class="fp-icon">&#128247;</div><div class="fp-txt" style="color:var(--green)">Foto del dinero</div><div class="fp-sub">Obligatorio</div></div>
+            <img id="foto-ef-preview">
+          </div>
+        </div>
+
+        <div class="pago-detalle" id="detalle-transferencia">
+          <div class="divider"></div>
+          <div class="monto-row">
+            <span class="monto-lbl">&#8594; Monto</span>
+            <input class="monto-input" id="monto-transferencia" type="text" inputmode="decimal" placeholder="0" oninput="calcResumen()">
+          </div>
+          <div class="label" style="margin-bottom:8px">Foto del comprobante</div>
+          <div class="foto-mini" id="foto-tr-zone">
+            <input type="file" id="foto-tr-file" accept="image/*" capture="environment" onchange="previewImg(this,'foto-tr-preview','foto-tr-zone')">
+            <div class="fp"><div class="fp-icon">&#128247;</div><div class="fp-txt" style="color:var(--blue)">Foto del comprobante</div><div class="fp-sub">Opcional</div></div>
+            <img id="foto-tr-preview">
+          </div>
+        </div>
+
+        <div class="pago-detalle" id="detalle-cartera">
+          <div class="divider"></div>
+          <div class="monto-row">
+            <span class="monto-lbl">&#128203; Monto</span>
+            <input class="monto-input" id="monto-cartera" type="text" inputmode="decimal" placeholder="0" oninput="calcResumen()">
+          </div>
+        </div>
+
+        <div class="resumen-pago" id="resumen-pago" style="display:none">
+          <span class="resumen-lbl">Total registrado</span>
+          <span class="resumen-val" id="resumen-val">$0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">Tiene novedad?</div>
+        <div class="nov-opts">
+          <div class="nov-opt" id="nov-no" onclick="selNovedad(false)">
+            <div class="nov-icon">&#9989;</div>
+            <div class="nov-label" style="color:var(--green)">Sin novedad</div>
+          </div>
+          <div class="nov-opt" id="nov-si" onclick="selNovedad(true)">
+            <div class="nov-icon">&#9888;&#65039;</div>
+            <div class="nov-label" style="color:var(--amber)">Con novedad</div>
+          </div>
+        </div>
+        <div class="nov-texto" id="nov-texto">
+          <div class="label" style="margin-top:14px;margin-bottom:8px">Describe la novedad</div>
+          <textarea class="input-normal" id="f-novedad" rows="3" placeholder="Describe la novedad..."></textarea>
+        </div>
+      </div>
+
+      <button class="btn-confirm" onclick="confirmarVenta()">Registrar venta</button>
+    </div>
+  </div>
+
+  <div class="success-screen" id="success-view">
+    <div class="s-icon">&#9989;</div>
+    <div class="s-title">Venta registrada!</div>
+    <div class="s-sub">La informacion quedo guardada en el sistema.</div>
+    <div class="s-box">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;color:var(--text3)">Factura</div>
+      <div class="s-num" id="s-num">#-</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:8px" id="s-info"></div>
+    </div>
+    <button class="btn-nueva" onclick="resetForm()">+ Registrar otra venta</button>
+  </div>
+</div>
+</div>
+
+<script>
+var SUPA_URL = 'https://pqcgibsdewrrbukibubd.supabase.co';
+var SUPA_KEY = 'sb_publishable_M2_2LzTgPvj2s38Lq64Bzg_qrnJ-e1q';
+var H = {apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation'};
+var PREFIJO = '2303-';
+var PUNTO = 'GALAN';
+
+function sbGet(t, p) { return fetch(SUPA_URL + '/rest/v1/' + t + '?' + p, {headers: H}).then(function(r){ return r.ok ? r.json() : []; }); }
+function sbPost(t, b) { return fetch(SUPA_URL + '/rest/v1/' + t, {method: 'POST', headers: H, body: JSON.stringify(b)}).then(function(r){ return r.text().then(function(tx){ try{ return {data: JSON.parse(tx), error: r.ok ? null : tx}; } catch(e){ return {data: null, error: tx}; } }); }); }
+function sbUpload(path, file) { var h = {apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': file.type}; return fetch(SUPA_URL + '/storage/v1/object/facturas-fotos/' + path, {method: 'POST', headers: h, body: file}).then(function(r){ return r.ok ? SUPA_URL + '/storage/v1/object/public/facturas-fotos/' + path : null; }); }
+
+var sesion = null;
+var pagosActivos = new Set();
+var novedadSel = null;
+var consecutivoFinal = '';
+var numeroVerificado = false;
+
+window.addEventListener('load', function(){
+  var s = sessionStorage.getItem('lom_sesion');
+  if(s){ try{ sesion = JSON.parse(s); mostrarApp(); } catch(e){} }
+});
+
+function doLogin() {
+  var user = document.getElementById('login-user').value.trim().toUpperCase();
+  var pass = document.getElementById('login-pass').value.trim();
+  if(!user || !pass) return;
+  showLoading('Verificando...');
+  sbGet('usuarios', 'usuario=eq.' + encodeURIComponent(user) + '&password=eq.' + encodeURIComponent(pass) + '&activo=eq.true&select=id,usuario,nombre,punto,rol').then(function(data){
+    hideLoading();
+    if(!data || !data.length){ document.getElementById('login-error').classList.add('show'); document.getElementById('login-pass').value = ''; return; }
+    var u = data[0];
+    sesion = {id: u.id, usuario: u.usuario, nombre: u.nombre, punto: u.punto, rol: u.rol};
+    sessionStorage.setItem('lom_sesion', JSON.stringify(sesion));
+    mostrarApp();
+  });
+}
+
+function mostrarApp() {
+  document.getElementById('login-overlay').style.display = 'none';
+  document.getElementById('main-header').style.display = 'flex';
+  document.getElementById('app-view').style.display = 'block';
+  document.getElementById('user-chip').textContent = sesion.usuario;
+}
+
+function logout() { sessionStorage.removeItem('lom_sesion'); sesion = null; location.reload(); }
+
+function formatNumero(digits) {
+  var d = digits.replace(/[^0-9]/g, '');
+  if(!d) return '';
+  return PREFIJO + d.padStart(7, '0');
+}
+
+function onNumInput(el) {
+  var digits = el.value.replace(/[^0-9]/g, '');
+  el.value = digits;
+  numeroVerificado = false;
+  document.getElementById('sec-resto').style.display = 'none';
+  if(digits.length === 0) { document.getElementById('aviso-verif').classList.remove('show'); return; }
+  var numFormateado = formatNumero(digits);
+  document.getElementById('aviso-numero').textContent = numFormateado;
+  document.getElementById('aviso-verif').classList.add('show');
+}
+
+function confirmarNumero() {
+  var digits = document.getElementById('f-num').value.replace(/[^0-9]/g, '');
+  if(!digits) return;
+  consecutivoFinal = formatNumero(digits);
+  numeroVerificado = true;
+  document.getElementById('aviso-verif').classList.remove('show');
+  document.getElementById('sec-resto').style.display = 'block';
+  setTimeout(function(){ document.getElementById('sec-resto').scrollIntoView({behavior: 'smooth'}); }, 100);
+}
+
+function corregirNumero() {
+  document.getElementById('aviso-verif').classList.remove('show');
+  document.getElementById('f-num').value = '';
+  document.getElementById('f-num').focus();
+  numeroVerificado = false;
+  consecutivoFinal = '';
+}
+
+function togglePago(tipo) {
+  var el = document.getElementById('pcheck-' + tipo);
+  var det = document.getElementById('detalle-' + tipo);
+  if(pagosActivos.has(tipo)){ pagosActivos.delete(tipo); el.classList.remove('activo'); det.classList.remove('show'); }
+  else { pagosActivos.add(tipo); el.classList.add('activo'); det.classList.add('show'); }
+  document.getElementById('resumen-pago').style.display = pagosActivos.size > 1 ? 'flex' : 'none';
+  calcResumen();
+}
+
+function calcResumen() {
+  if(pagosActivos.size <= 1){ document.getElementById('resumen-pago').style.display = 'none'; return; }
+  var total = 0;
+  ['efectivo','transferencia','cartera'].forEach(function(t){ if(pagosActivos.has(t)){ var v = parseFloat(document.getElementById('monto-' + t).value.replace(',','.')) || 0; total += v; } });
+  document.getElementById('resumen-val').textContent = '$' + Math.round(total).toLocaleString('es-CO');
+  document.getElementById('resumen-pago').style.display = 'flex';
+}
+
+function selNovedad(si) {
+  novedadSel = si;
+  document.getElementById('nov-no').className = 'nov-opt' + (!si ? ' sel-green' : '');
+  document.getElementById('nov-si').className = 'nov-opt' + (si ? ' sel-amber' : '');
+  si ? document.getElementById('nov-texto').classList.add('show') : document.getElementById('nov-texto').classList.remove('show');
+  if(!si) document.getElementById('f-novedad').value = '';
+}
+
+function previewImg(input, imgId, zoneId) {
+  var file = input.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){ document.getElementById(imgId).src = e.target.result; document.getElementById(zoneId).classList.add('has-photo'); };
+  reader.readAsDataURL(file);
+}
+
+function confirmarVenta() {
+  if(!numeroVerificado || !consecutivoFinal){ showToast('Ingresa y confirma el numero de factura'); return; }
+  var fotoFactura = document.getElementById('photo-file').files[0];
+  var novDesc = document.getElementById('f-novedad').value.trim();
+  if(!fotoFactura){ showToast('La foto de la factura es obligatoria'); return; }
+  if(pagosActivos.size === 0){ showToast('Selecciona al menos un metodo de pago'); return; }
+  if(pagosActivos.has('efectivo') && !document.getElementById('foto-ef-file').files[0]){ showToast('La foto del efectivo es obligatoria'); return; }
+  if(novedadSel === null){ showToast('Indica si la factura tiene novedad o no'); return; }
+  if(novedadSel && !novDesc){ showToast('Describe la novedad'); return; }
+
+  var mEf = pagosActivos.has('efectivo') ? parseFloat(document.getElementById('monto-efectivo').value.replace(',','.')) || 0 : null;
+  var mTr = pagosActivos.has('transferencia') ? parseFloat(document.getElementById('monto-transferencia').value.replace(',','.')) || 0 : null;
+  var mCa = pagosActivos.has('cartera') ? parseFloat(document.getElementById('monto-cartera').value.replace(',','.')) || 0 : null;
+  var metodoPago = pagosActivos.size === 1 ? Array.from(pagosActivos)[0] : 'parcial';
+  var obsPartes = [];
+  if(mEf != null) obsPartes.push('Efectivo: $' + Math.round(mEf).toLocaleString('es-CO'));
+  if(mTr != null) obsPartes.push('Transferencia: $' + Math.round(mTr).toLocaleString('es-CO'));
+  if(mCa != null) obsPartes.push('Cartera: $' + Math.round(mCa).toLocaleString('es-CO'));
+  var obs = '[PDV-' + PUNTO + '][' + sesion.usuario + ']' + (obsPartes.length > 1 ? ' ' + obsPartes.join(' + ') : '');
+  if(novedadSel && novDesc) obs += ' | Novedad: ' + novDesc;
+
+  showLoading('Subiendo foto...');
+  var ext = fotoFactura.name.split('.').pop() || 'jpg';
+  var ts = Date.now();
+
+  sbUpload('pdv_' + consecutivoFinal + '_' + ts + '.' + ext, fotoFactura).then(function(foto_url){
+    var pTransf = Promise.resolve(null);
+    if(pagosActivos.has('transferencia')){ var tf = document.getElementById('foto-tr-file').files[0]; if(tf){ showLoading('Subiendo comprobante...'); pTransf = sbUpload('transf_pdv_' + consecutivoFinal + '_' + ts + '.' + tf.name.split('.').pop(), tf); } }
+    return pTransf.then(function(foto_comprobante_url){
+      var pEf = Promise.resolve(null);
+      if(pagosActivos.has('efectivo')){ var fe = document.getElementById('foto-ef-file').files[0]; if(fe){ showLoading('Subiendo foto efectivo...'); pEf = sbUpload('ef_pdv_' + consecutivoFinal + '_' + ts + '.' + fe.name.split('.').pop(), fe); } }
+      return pEf.then(function(fotoEfUrl){
+        if(fotoEfUrl) obs += ' [FOTO_EF:' + fotoEfUrl + ']';
+        showLoading('Registrando...');
+        return sbGet('clientes', 'nombre=eq.PDV-' + PUNTO).then(function(cData){
+          var pCliente = cData && cData.length ? Promise.resolve(cData[0].id) : sbPost('clientes', {nombre: 'PDV-' + PUNTO}).then(function(r){ return r.data && r.data[0] ? r.data[0].id : null; });
+          return pCliente;
+        }).then(function(clienteId){
+          return sbGet('repartidores', 'nombre=eq.PDV-' + PUNTO).then(function(rData){
+            var pRep = rData && rData.length ? Promise.resolve(rData[0].id) : sbPost('repartidores', {nombre: 'PDV-' + PUNTO}).then(function(r){ return r.data && r.data[0] ? r.data[0].id : null; });
+            return pRep.then(function(repId){ return {clienteId: clienteId, repId: repId}; });
+          });
+        }).then(function(ids){
+          return sbPost('facturas', {consecutivo: consecutivoFinal, fecha: new Date().toISOString().split('T')[0], cliente_id: ids.clienteId, repartidor_id: ids.repId, kg_facturados: 0, precio_unitario: 0, estado: novedadSel ? 'con_novedad' : 'entregada'});
+        }).then(function(res){
+          if(res.error && res.error.indexOf('unique') >= 0){ hideLoading(); showToast('Esta factura ya fue registrada'); return; }
+          if(res.error){ hideLoading(); showToast('Error al registrar'); return; }
+          var facturaId = res.data && res.data[0] ? res.data[0].id : null;
+          return sbPost('entregas', {factura_id: facturaId, kg_recibidos: 0, metodo_pago: metodoPago, foto_url: foto_url, foto_comprobante_url: foto_comprobante_url, monto_efectivo: mEf, monto_transferencia: mTr, observaciones: obs}).then(function(eRes){
+            var pNov = Promise.resolve();
+            if(novedadSel && novDesc && eRes.data && eRes.data[0]) pNov = sbPost('novedades', {entrega_id: eRes.data[0].id, tipo: 'novedad_pdv', valor_facturado: 0, valor_real: 0, diferencia: 0, estado: 'pendiente'});
+            return pNov;
+          }).then(function(){
+            hideLoading();
+            var mm = {efectivo: 'Efectivo', transferencia: 'Transferencia', cartera: 'Cartera', parcial: 'Pago combinado'};
+            document.getElementById('s-num').textContent = '#' + consecutivoFinal;
+            document.getElementById('s-info').textContent = (mm[metodoPago] || metodoPago) + (novedadSel ? ' | Con novedad' : '') + ' | ' + sesion.usuario;
+            document.getElementById('form-view').style.display = 'none';
+            document.getElementById('success-view').classList.add('show');
+          });
+        });
+      });
+    });
+  });
+}
+
+function resetForm() {
+  ['f-num','f-novedad','monto-efectivo','monto-transferencia','monto-cartera'].forEach(function(id){ var el = document.getElementById(id); if(el) el.value = ''; });
+  ['photo-file','foto-tr-file','foto-ef-file'].forEach(function(id){ var el = document.getElementById(id); if(el) el.value = ''; });
+  ['photo-zone','foto-tr-zone','foto-ef-zone'].forEach(function(id){ var el = document.getElementById(id); if(el) el.classList.remove('has-photo'); });
+  ['efectivo','transferencia','cartera'].forEach(function(t){ document.getElementById('pcheck-' + t).classList.remove('activo'); document.getElementById('detalle-' + t).classList.remove('show'); });
+  document.getElementById('nov-no').className = 'nov-opt';
+  document.getElementById('nov-si').className = 'nov-opt';
+  document.getElementById('nov-texto').classList.remove('show');
+  document.getElementById('aviso-verif').classList.remove('show');
+  document.getElementById('sec-resto').style.display = 'none';
+  document.getElementById('resumen-pago').style.display = 'none';
+  pagosActivos = new Set(); novedadSel = null; consecutivoFinal = ''; numeroVerificado = false;
+  document.getElementById('form-view').style.display = 'block';
+  document.getElementById('success-view').classList.remove('show');
+  window.scrollTo(0, 0);
+}
+
+function showLoading(txt){ document.getElementById('loading-txt').textContent = txt || 'Procesando...'; document.getElementById('loading').classList.add('show'); }
+function hideLoading(){ document.getElementById('loading').classList.remove('show'); }
+var toastTimer;
+function showToast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3500); }
+</script>
+</body>
+</html>
